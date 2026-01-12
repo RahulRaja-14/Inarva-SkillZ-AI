@@ -1,0 +1,156 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 210 40% 98%;
+    --foreground: 222 47% 11%;
+
+    --card: 0 0% 100%;
+    --card-foreground: 222 47% 11%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 222 47% 11%;
+
+    --primary: 246 80% 60%;
+    /* Vibrant Purple/Blue */
+    --primary-foreground: 210 40% 98%;
+
+    --secondary: 210 40% 96%;
+    --secondary-foreground: 222 47% 11%;
+
+    --muted: 210 40% 96%;
+    --muted-foreground: 215 16% 47%;
+
+    --accent: 160 84% 39%;
+    --accent-foreground: 0 0% 100%;
+
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 210 40% 98%;
+
+    --border: 214 32% 91%;
+    --input: 214 32% 91%;
+    --ring: 246 80% 60%;
+
+    --radius: 1rem;
+
+    /* Custom tokens */
+    --score-excellent: 160 84% 39%;
+    --score-good: 142 71% 45%;
+    --score-moderate: 45 93% 47%;
+    --score-poor: 0 84% 60%;
+
+    /* Updated trendy double color gradient (Purple -> Pink/Magenta) */
+    --gradient-hero: linear-gradient(135deg, #8A2BE2 0%, #FF00FF 100%);
+    --gradient-card: linear-gradient(180deg, rgba(255, 255, 255, 0.8) 0%, rgba(255, 255, 255, 0.4) 100%);
+    --gradient-score: linear-gradient(135deg, hsl(160 84% 39%) 0%, hsl(142 71% 45%) 100%);
+
+    --shadow-soft: 0 4px 20px -2px rgba(0, 0, 0, 0.05);
+    --shadow-card: 0 8px 30px rgba(0, 0, 0, 0.12);
+    --shadow-elevated: 0 20px 40px -10px rgba(0, 0, 0, 0.15);
+
+    --sidebar-background: 0 0% 98%;
+    --sidebar-foreground: 240 5.3% 26.1%;
+    --sidebar-primary: 240 5.9% 10%;
+    --sidebar-primary-foreground: 0 0% 98%;
+    --sidebar-accent: 240 4.8% 95.9%;
+    --sidebar-accent-foreground: 240 5.9% 10%;
+    --sidebar-border: 220 13% 91%;
+    --sidebar-ring: 217.2 91.2% 59.8%;
+  }
+
+  .dark {
+    --background: 224 71% 4%;
+    /* Deep Deep Blue */
+    --foreground: 210 40% 98%;
+
+    --card: 224 71% 8%;
+    /* Slightly lighter than bg */
+    --card-foreground: 210 40% 98%;
+
+    --popover: 224 71% 10%;
+    --popover-foreground: 210 40% 98%;
+
+    --primary: 250 100% 70%;
+    /* Neon Purple */
+    --primary-foreground: 210 40% 98%;
+
+    --secondary: 224 40% 15%;
+    --secondary-foreground: 210 40% 98%;
+
+    --muted: 224 40% 15%;
+    --muted-foreground: 215 20% 65%;
+
+    --accent: 170 100% 50%;
+    /* Teal Neon */
+    --accent-foreground: 224 71% 4%;
+
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 210 40% 98%;
+
+    --border: 224 40% 15%;
+    --input: 224 40% 15%;
+    --ring: 250 100% 70%;
+
+    /* Dark mode trendy gradient */
+    --gradient-hero: linear-gradient(135deg, #7F00FF 0%, #E100FF 100%);
+    --gradient-card: linear-gradient(180deg, hsl(224 71% 10%) 0%, hsl(224 71% 8%) 100%);
+
+    --sidebar-background: 224 71% 4%;
+    --sidebar-foreground: 240 4.8% 95.9%;
+    --sidebar-primary: 224.3 76.3% 48%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 240 3.7% 15.9%;
+    --sidebar-accent-foreground: 240 4.8% 95.9%;
+    --sidebar-border: 240 3.7% 15.9%;
+    --sidebar-ring: 217.2 91.2% 59.8%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-feature-settings: "rlig" 1, "calt" 1;
+  }
+}
+
+@layer utilities {
+  .gradient-hero {
+    background: var(--gradient-hero);
+  }
+
+  .glass-card {
+    @apply bg-card/60 backdrop-blur-xl border-white/10 dark:border-white/5;
+  }
+
+  .gradient-card {
+    background: var(--gradient-card);
+  }
+
+  .gradient-score {
+    background: var(--gradient-score);
+  }
+
+  .shadow-soft {
+    box-shadow: var(--shadow-soft);
+  }
+
+  .shadow-card {
+    box-shadow: var(--shadow-card);
+  }
+
+  .shadow-elevated {
+    box-shadow: var(--shadow-elevated);
+  }
+
+  .score-ring {
+    stroke-linecap: round;
+    transform: rotate(-90deg);
+    transform-origin: center;
+  }
+}
