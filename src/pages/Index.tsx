@@ -1,3 +1,4 @@
+
 import { useState, useRef, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { companies } from "@/lib/companyData";
@@ -5,13 +6,29 @@ import CompanySelector from "@/components/CompanySelector";
 import ChatMessage from "@/components/ChatMessage";
 import ChatInput from "@/components/ChatInput";
 import { useChat } from "@/hooks/useChat";
-import { FileSearch, RotateCcw, MessageSquare, Sparkles } from "lucide-react";
+import { FileSearch, RotateCcw, MessageSquare, Sparkles, LogOut } from "lucide-react";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { supabase } from "@/integrations/supabase/client";
+import { Auth } from "@/components/Auth";
+import { Session } from '@supabase/supabase-js';
 
 const Index = () => {
   const [selectedCompany, setSelectedCompany] = useState<string | null>(null);
   const { messages, isLoading, sendMessage, clearMessages } = useChat();
   const messagesEndRef = useRef<HTMLDivElement>(null);
+  const [session, setSession] = useState<Session | null>(null);
+
+  useEffect(() => {
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      setSession(session)
+    })
+
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+      setSession(session)
+    })
+
+    return () => subscription.unsubscribe()
+  }, [])
 
   const selectedCompanyData = companies.find(c => c.id === selectedCompany);
 
@@ -32,9 +49,16 @@ const Index = () => {
     setSelectedCompany(null);
   };
 
+  const handleLogout = async () => {
+    await supabase.auth.signOut();
+  };
+
+  if (!session) {
+    return <Auth />;
+  }
+
   return (
     <div className="min-h-screen bg-background flex flex-col">
-      {/* Header */}
       {/* Header */}
       <header className="gradient-hero text-primary-foreground py-6 px-6 shadow-md relative">
         <div className="max-w-6xl mx-auto flex items-center justify-center relative">
@@ -56,9 +80,9 @@ const Index = () => {
             </p>
           </div>
 
-          {/* Right: New Chat (Absolute) */}
-          {messages.length > 0 && (
-            <div className="absolute right-0 top-1/2 -translate-y-1/2">
+          {/* Right: Buttons */}
+          <div className="absolute right-0 top-1/2 -translate-y-1/2 flex items-center gap-2">
+            {messages.length > 0 && (
               <Button
                 onClick={handleReset}
                 variant="ghost"
@@ -67,8 +91,16 @@ const Index = () => {
                 <RotateCcw className="w-4 h-4 mr-2" />
                 <span className="hidden sm:inline">New Chat</span>
               </Button>
-            </div>
-          )}
+            )}
+            <Button
+              onClick={handleLogout}
+              variant="ghost"
+              className="text-primary-foreground/80 hover:text-primary-foreground hover:bg-primary-foreground/10"
+            >
+              <LogOut className="w-4 h-4 mr-2" />
+              <span className="hidden sm:inline">Sign Out</span>
+            </Button>
+          </div>
         </div>
       </header>
 
@@ -94,7 +126,7 @@ const Index = () => {
               </h2>
               <p className="text-muted-foreground max-w-md mb-6">
                 {selectedCompany
-                  ? "Paste your resume content below to get a detailed analysis of how well you match the selected company's requirements."
+                  ? "Paste your resume content below to get a detailed analysis of how well you match the selected company\'s requirements."
                   : "Select a company above, then paste your resume to see how well you match their requirements."}
               </p>
 

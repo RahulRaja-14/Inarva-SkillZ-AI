@@ -1,19 +1,53 @@
-import { useState, useCallback } from "react";
+import { useState, useCallback, useEffect, useRef } from "react";
+import { v4 as uuidv4 } from "uuid";
 import { Message } from "@/components/ChatMessage";
 import { toast } from "sonner";
+import { supabase } from "@/integrations/supabase/client";
 
 const CHAT_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/chat`;
 
 export const useChat = () => {
   const [messages, setMessages] = useState<Message[]>([]);
   const [isLoading, setIsLoading] = useState(false);
+  const sessionRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    // Generate a new session ID whenever the component mounts or messages are cleared
+    if (messages.length === 0) {
+      sessionRef.current = uuidv4();
+    }
+  }, [messages]);
+
+  const saveMessage = async (message: Omit<Message, 'displayContent'>) => {
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+
+    if (user && sessionRef.current) {
+      const { error } = await supabase.from("conversations").insert([
+        {
+          user_id: user.id,
+          session_id: sessionRef.current,
+          role: message.role,
+          content: message.content,
+        },
+      ]);
+
+      if (error) {
+        console.error("Error saving message:", error);
+      }
+    }
+  };
 
   const sendMessage = useCallback(async (content: string, selectedCompany: string | null, displayContent?: string) => {
     const userMessage: Message = { role: "user", content, displayContent };
     setMessages(prev => [...prev, userMessage]);
     setIsLoading(true);
+    await saveMessage({ role: 'user', content });
 
     let assistantContent = "";
+    const assistantMessage: Message = { role: "assistant", content: "" };
+    setMessages(prev => [...prev, assistantMessage]);
 
     const updateAssistant = (chunk: string) => {
       assistantContent += chunk;
@@ -36,7 +70,7 @@ export const useChat = () => {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
+          Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`
         },
         body: JSON.stringify({
           messages: apiMessages,
@@ -108,6 +142,7 @@ export const useChat = () => {
           } catch { /* ignore */ }
         }
       }
+      await saveMessage({ role: 'assistant', content: assistantContent });
     } catch (error) {
       console.error("Chat error:", error);
       toast.error("Failed to send message. Please try again.");
